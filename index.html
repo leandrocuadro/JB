@@ -219,23 +219,10 @@
     }
     .win-input-group:hover:not(:focus) { border-color: #94a3b8; }
 
-    /* Campos de cliente: obligatorios y con sugerencias de tipeo */
+    /* Campos de cliente: obligatorios, de texto libre */
     .win-input-group.campo-invalido { border-color: #dc2626; background-color: #fef2f2; box-shadow: 0 0 0 1px #dc2626; }
     .ayuda-campo { font-size: 10.5px; line-height: 1.25; color: #dc2626; margin-top: 3px; font-weight: 500; }
     .ayuda-campo[hidden] { display: none; }
-    .sugerencias-cliente {
-      display: none; position: absolute; left: 0; top: calc(100% + 2px); z-index: 60;
-      min-width: 100%; width: max-content; max-width: min(460px, 88vw); max-height: 280px; overflow-y: auto;
-      background: #ffffff; border: 1px solid #94a3b8; border-radius: 4px; box-shadow: 0 8px 22px rgba(15, 23, 42, .22);
-    }
-    .sugerencias-cliente.abierta { display: block; }
-    .sugerencia-item { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 6px 10px; font-size: 0.8125rem; color: #0f172a; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
-    .sugerencia-item:last-child { border-bottom: none; }
-    .sugerencia-item[aria-selected="true"], .sugerencia-item:hover { background: #dbeafe; }
-    .sugerencia-item .sug-cod { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #64748b; flex-shrink: 0; }
-    .sugerencia-item mark { background: transparent; color: var(--primary); font-weight: 700; }
-    .sugerencias-pie { padding: 4px 10px; font-size: 10.5px; color: #64748b; background: #f8fafc; border-top: 1px solid #e2e8f0; position: sticky; bottom: 0; }
-    @media print { .sugerencias-cliente, .ayuda-campo { display: none !important; } }
     .win-input-group:focus {
       outline: none;
       border-color: var(--primary);
@@ -440,16 +427,13 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div>
-          <label for="metaNroCliente" class="block text-[11px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Nro. Cliente <span class="text-red-600" title="Obligatorio">*</span></label>
-          <input type="text" id="metaNroCliente" inputmode="numeric" autocomplete="off" placeholder="Ej: 10234" oninput="this.value = this.value.replace(/\D/g, '')" class="win-input-group font-mono" required aria-required="true" aria-describedby="ayudaNroCliente">
+          <label for="metaNroCliente" class="block text-[11px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Nro. Cliente</label>
+          <input type="text" id="metaNroCliente" autocomplete="off" placeholder="Ej: 10234" class="win-input-group font-mono" aria-describedby="ayudaNroCliente">
           <p id="ayudaNroCliente" class="ayuda-campo" role="alert" hidden></p>
         </div>
         <div>
-          <label for="metaCliente" class="block text-[11px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Cliente / Empresa <span class="text-red-600" title="Obligatorio">*</span></label>
-          <div style="position:relative">
-            <input type="text" id="metaCliente" placeholder="Escribí para buscar: Ej: Ter..." autocomplete="off" spellcheck="false" class="win-input-group" required aria-required="true" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listaClientes" aria-describedby="ayudaCliente">
-            <div id="listaClientes" class="sugerencias-cliente no-print" role="listbox" aria-label="Clientes sugeridos"></div>
-          </div>
+          <label for="metaCliente" class="block text-[11px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Cliente / Empresa</label>
+          <input type="text" id="metaCliente" placeholder="Ej: Terminal Norte S.A." autocomplete="off" spellcheck="false" class="win-input-group" aria-describedby="ayudaCliente">
           <p id="ayudaCliente" class="ayuda-campo" role="alert" hidden></p>
         </div>
         <div>
@@ -477,6 +461,25 @@
             <option value="ninguna">Sin leyenda</option>
           </select>
         </div>
+      </div>
+
+      <div class="mt-3 pt-3 border-t border-gray-200">
+        <label class="block text-[11px] font-semibold text-gray-600 uppercase tracking-wider mb-2">Condiciones comerciales (se imprimen en el PDF)</label>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label for="metaCondPago" class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Condición de pago</label>
+            <input type="text" id="metaCondPago" placeholder="Ej: 30 días fecha factura" autocomplete="off" class="win-input-group">
+          </div>
+          <div>
+            <label for="metaPlazoEntrega" class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Plazo de entrega</label>
+            <input type="text" id="metaPlazoEntrega" placeholder="Ej: 15 días hábiles desde la orden" autocomplete="off" class="win-input-group">
+          </div>
+        </div>
+        <div class="mt-3">
+          <label for="metaObservaciones" class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Observaciones generales</label>
+          <textarea id="metaObservaciones" rows="2" placeholder="Ej: Precios sujetos a stock al momento de la orden." class="win-input-group"></textarea>
+        </div>
+        <p class="text-[10px] text-gray-500 mt-2">La moneda de la leyenda es la de "Moneda del Presupuesto" (arriba).</p>
       </div>
 
       <div class="mt-3 pt-3 border-t border-gray-200">
@@ -743,341 +746,14 @@
 
   <script>
     let monedaActual = '$';
-    let mapaProductosGitHub = {}; 
     let filaFilaSeleccionadaMemo = null;
-    let promesaCatalogo = null;   // se resuelve cuando termina de cargarse el catálogo de productos
 
-    /* ---------- Lectura de Parquet (hyparquet) ---------- */
-    const HYPARQUET_CDN = 'https://cdn.jsdelivr.net/npm/hyparquet@1.31.5/+esm';
-    const URL_PRODUCTOS_PARQUET = [
-      'https://raw.githubusercontent.com/leandrocuadro/SGF/main/productos.parquet',
-      'https://leandrocuadro.github.io/SGF/productos.parquet'
-    ];
-    const URL_CLIENTES_PARQUET = [
-      'https://raw.githubusercontent.com/leandrocuadro/SGF/main/clientes.parquet',
-      'https://leandrocuadro.github.io/SGF/clientes.parquet'
-    ];
-    let hyparquetPromesa = null;
-
-    function cargarHyparquet() {
-      if (!hyparquetPromesa) {
-        hyparquetPromesa = import(HYPARQUET_CDN).catch(err => {
-          hyparquetPromesa = null;
-          throw err;
-        });
-      }
-      return hyparquetPromesa;
-    }
-
-    // Descarga el Parquet completo y lo expone como AsyncBuffer en memoria.
-    // Se descarga entero (1,9 MB el más grande) para no depender de HEAD ni de
-    // Content-Range, que GitHub Pages sirve comprimido o fuera del alcance de CORS.
-    async function descargarParquet(url) {
-      const version = Date.now();
-      const urlVersion = url + (url.includes('?') ? '&' : '?') + 'v=' + version;
-      const res = await fetch(urlVersion, { cache: 'no-store' });
-      if (!res.ok) {
-        const err = new Error('HTTP ' + res.status);
-        err.status = res.status;
-        throw err;
-      }
-      const buf = await res.arrayBuffer();
-      return {
-        byteLength: buf.byteLength,
-        async slice(start, end = buf.byteLength) {
-          const desde = Math.max(0, Number(start) || 0);
-          const hasta = Math.min(buf.byteLength, end === undefined || end === null ? buf.byteLength : Number(end));
-          return buf.slice(desde, hasta);
-        }
-      };
-    }
-
-    // Prueba las URLs en orden: GitHub raw y, si falla, GitHub Pages del mismo repo
-    async function leerParquet(urls) {
-      const hyparquet = await cargarHyparquet();
-      let ultimoError = null;
-      for (const url of urls) {
-        try {
-          const file = await descargarParquet(url);
-          return await hyparquet.parquetReadObjects({ file });
-        } catch (e) {
-          ultimoError = e;
-          console.warn('No se pudo leer el Parquet:', url, e);
-        }
-      }
-      throw ultimoError || new Error('No se pudo leer el archivo Parquet.');
-    }
-
-    // Busca la clave real de un objeto comparando nombres sin acentos ni mayúsculas
-    function buscarColumna(fila, nombresPosibles) {
-      if (!fila) return null;
-      const claves = Object.keys(fila);
-      for (const posible of nombresPosibles) {
-        const buscado = normalizarEncabezado(posible);
-        for (const clave of claves) {
-          if (normalizarEncabezado(clave) === buscado) return clave;
-        }
-      }
-      return null;
-    }
-
-    /* ---------- Catálogo de productos (GitHub: productos.parquet) ---------- */
-    async function cargarProductosGitHub() {
-      try {
-        const filas = await leerParquet(URL_PRODUCTOS_PARQUET);
-        if (!filas || !filas.length) throw new Error('El archivo de productos está vacío.');
-        const kCodigo = buscarColumna(filas[0], ['Código', 'Codigo']);
-        const kNombre = buscarColumna(filas[0], ['Nombre']);
-        if (kCodigo === null || kNombre === null) throw new Error('El archivo de productos no tiene las columnas Código y Nombre');
-        const kMarca = buscarColumna(filas[0], ['Marca']);
-
-        const mapa = {};
-        for (const fila of filas) {
-          const codigo = String(fila[kCodigo] == null ? '' : fila[kCodigo]).trim().toUpperCase();
-          const nombre = String(fila[kNombre] == null ? '' : fila[kNombre]).replace(/\s+/g, ' ').trim();
-          if (!codigo || !nombre) continue;
-          const marca = kMarca === null ? '' : String(fila[kMarca] == null ? '' : fila[kMarca]).replace(/\s+/g, ' ').trim();
-          mapa[codigo] = { nombre, marca };
-        }
-        mapaProductosGitHub = mapa;
-
-        mostrarToast('Base de datos de productos sincronizada desde GitHub', 'info');
-      } catch (error) {
-        console.error('Error al cargar la base de datos de GitHub:', error);
-      }
-    }
-
-    /* ---------- Catálogo de clientes (GitHub: clientes.parquet) ---------- */
-    let mapaClientesGitHub = {};
-
-    async function cargarClientesGitHub() {
-      try {
-        const filas = await leerParquet(URL_CLIENTES_PARQUET);
-        if (!filas || !filas.length) throw new Error('El archivo de clientes está vacío.');
-        const kCodigo = buscarColumna(filas[0], ['Codigo', 'Código']);
-        const kNombre = buscarColumna(filas[0], ['Nombre']);
-        if (kCodigo === null || kNombre === null) throw new Error("El archivo de clientes no tiene las columnas 'codigo' y 'nombre'");
-
-        const nuevo = {};
-        for (const fila of filas) {
-          const nombre = String(fila[kNombre] == null ? '' : fila[kNombre]).replace(/\s+/g, ' ').trim();
-          // Entradas de baja o de prueba, marcadas "NO USAR" en la base
-          if (!nombre || /no usar/i.test(nombre)) continue;
-          const clave = claveCliente(fila[kCodigo]);
-          if (clave) nuevo[clave] = nombre;
-        }
-        mapaClientesGitHub = nuevo;
-        construirIndiceClientes(nuevo);
-        completarClienteSiVacio();
-        pintarEstadoCliente();
-      } catch (error) {
-        console.error('Error al cargar la base de clientes de GitHub:', error);
-        // Se muestra cuando termina de cargar el catálogo de productos, para que su aviso no lo tape
-        Promise.resolve(promesaCatalogo).catch(() => {}).then(() =>
-          mostrarToast('No se pudo cargar la base de clientes (¿sin conexión?). Podés escribir el nombre a mano.', 'alerta'));
-      }
-    }
-
-    // Normaliza el código de cliente (sin espacios ni ceros a la izquierda)
-    function claveCliente(codigo) {
-      return String(codigo == null ? '' : codigo).trim().replace(/^0+(?=\d)/, '');
-    }
-    function buscarCliente(codigo) {
-      const clave = claveCliente(codigo);
-      return clave ? mapaClientesGitHub[clave] : undefined;
-    }
-
-    // Cliente de prueba "libre": para cotizaciones rápidas a clientes spot.
-    // Con este código el nombre se escribe a mano y no se valida ni se completa contra la base.
-    const CODIGO_CLIENTE_LIBRE = '1';
-    function esClienteLibre(codigo) {
-      return claveCliente(codigo) === CODIGO_CLIENTE_LIBRE;
-    }
-
-    // Si el catálogo terminó de cargar después de que el usuario escribió el código, completa el nombre vacío
-    function completarClienteSiVacio() {
-      const inputNro = document.getElementById('metaNroCliente');
-      const inputCli = document.getElementById('metaCliente');
-      if (!inputNro || !inputCli || inputCli.value.trim()) return;
-      if (esClienteLibre(inputNro.value)) return;
-      const nombre = buscarCliente(inputNro.value);
-      if (nombre) { inputCli.value = nombre; inputCli.dataset.auto = nombre; programarAutosave(); }
-    }
-
-    // Nro. Cliente → Cliente / Empresa
-    function iniciarAutocompletadoCliente() {
-      const inputNro = document.getElementById('metaNroCliente');
-      const inputCli = document.getElementById('metaCliente');
-      inputNro.dataset.prev = inputNro.value.trim();
-      inputNro.addEventListener('input', function () {
-        const codigo = inputNro.value.trim();
-        const nombre = buscarCliente(codigo);
-        if (esClienteLibre(codigo)) {
-          // Cliente de prueba libre: el nombre lo escribe el usuario. Solo se borra lo que se había completado solo.
-          if (inputCli.dataset.auto && inputCli.value === inputCli.dataset.auto) inputCli.value = '';
-          inputCli.dataset.auto = '';
-        } else if (nombre) {
-          // Código del catálogo: completa el nombre del cliente
-          inputCli.value = nombre;
-          inputCli.dataset.auto = nombre;
-        } else if (!codigo) {
-          // El usuario borró el código: se vacía Cliente / Empresa
-          if (inputNro.dataset.prev) inputCli.value = '';
-          inputCli.dataset.auto = '';
-        } else {
-          // Código sin coincidencia: se quita solo el nombre que se había completado automáticamente
-          if (inputCli.dataset.auto && inputCli.value === inputCli.dataset.auto) inputCli.value = '';
-          inputCli.dataset.auto = '';
-        }
-        inputNro.dataset.prev = codigo;
-        pintarEstadoCliente();
-      });
-      inputNro.addEventListener('blur', () => { clienteTocado.nro = true; pintarEstadoCliente(); });
-      iniciarSugerenciasCliente();
-    }
-
-    /* ---------- Cliente / Empresa: obligatorio, con sugerencias de tipeo y validado contra la base maestra ---------- */
-    let indiceClientes = [];                 // [{ codigo, nombre, norm }] ordenado por nombre
-    let indicePorNombre = new Map();         // nombre normalizado -> [items]
+    /* ---------- Cliente / Empresa y Nro. Cliente: campos libres (sin base de clientes ni de productos) ---------- */
     const clienteTocado = { nro: false, cli: false };   // los avisos de error se muestran recién después de pasar por el campo
-    let sugerencias = [], sugActiva = -1;
 
-    // Minúsculas, sin tildes y con espacios simples: "  Compañía  S.A." -> "compania s.a."
-    function normalizarNombre(txt) {
-      return String(txt == null ? '' : txt).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-    }
-
-    function construirIndiceClientes(mapa) {
-      indiceClientes = Object.keys(mapa).map(codigo => ({ codigo, nombre: mapa[codigo], norm: normalizarNombre(mapa[codigo]) }))
-        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-      indicePorNombre = new Map();
-      indiceClientes.forEach(it => {
-        if (!indicePorNombre.has(it.norm)) indicePorNombre.set(it.norm, []);
-        indicePorNombre.get(it.norm).push(it);
-      });
-    }
-
-    // Sugerencias para lo tipeado: primero los que empiezan igual, luego los que tienen una palabra que empieza igual, luego los que lo contienen
-    function sugerirClientes(texto, max = 12) {
-      const q = normalizarNombre(texto);
-      if (q.length < 2) return { items: [], total: 0 };
-      const empieza = [], palabra = [], contiene = [];
-      for (const it of indiceClientes) {
-        if (it.norm.startsWith(q)) empieza.push(it);
-        else if ((' ' + it.norm).includes(' ' + q)) palabra.push(it);
-        else if (it.norm.includes(q)) contiene.push(it);
-      }
-      // Las coincidencias "en medio de una palabra" (inTERNacional) solo se ofrecen si no hay ninguna que empiece igual
-      const todos = (empieza.length + palabra.length > 0) ? empieza.concat(palabra) : contiene;
-      return { items: todos.slice(0, max), total: todos.length };
-    }
-
-    function dibujarSugerencias(texto, total) {
-      const lista = document.getElementById('listaClientes');
-      const inputCli = document.getElementById('metaCliente');
-      lista.textContent = '';
-      const q = normalizarNombre(texto);
-      sugerencias.forEach((it, i) => {
-        const fila = document.createElement('div');
-        fila.className = 'sugerencia-item';
-        fila.id = 'sug-cli-' + i;
-        fila.setAttribute('role', 'option');
-        fila.setAttribute('aria-selected', i === sugActiva ? 'true' : 'false');
-        const nombre = document.createElement('span');
-        const pos = it.norm.length === it.nombre.length ? it.norm.indexOf(q) : -1;   // resalta lo tipeado
-        if (pos >= 0 && q) {
-          nombre.append(it.nombre.slice(0, pos));
-          const m = document.createElement('mark'); m.textContent = it.nombre.slice(pos, pos + q.length); nombre.append(m);
-          nombre.append(it.nombre.slice(pos + q.length));
-        } else nombre.textContent = it.nombre;
-        const cod = document.createElement('span'); cod.className = 'sug-cod'; cod.textContent = 'N° ' + it.codigo;
-        fila.append(nombre, cod);
-        // mousedown (y no click) para elegir antes de que el campo pierda el foco
-        fila.addEventListener('mousedown', ev => { ev.preventDefault(); seleccionarCliente(it); });
-        lista.appendChild(fila);
-      });
-      if (total > sugerencias.length) {
-        const pie = document.createElement('div');
-        pie.className = 'sugerencias-pie';
-        pie.textContent = 'Hay ' + (total - sugerencias.length) + ' coincidencia(s) más: seguí escribiendo para acotar.';
-        lista.appendChild(pie);
-      }
-      lista.classList.add('abierta');
-      inputCli.setAttribute('aria-expanded', 'true');
-      if (sugActiva >= 0) inputCli.setAttribute('aria-activedescendant', 'sug-cli-' + sugActiva);
-    }
-
-    function cerrarSugerencias() {
-      const inputCli = document.getElementById('metaCliente');
-      const lista = document.getElementById('listaClientes');
-      lista.classList.remove('abierta');
-      lista.textContent = '';
-      inputCli.setAttribute('aria-expanded', 'false');
-      inputCli.removeAttribute('aria-activedescendant');
-      sugerencias = []; sugActiva = -1;
-    }
-
-    function moverSugerencia(delta) {
-      if (!sugerencias.length) return;
-      sugActiva = (sugActiva + delta + sugerencias.length) % sugerencias.length;
-      document.querySelectorAll('#listaClientes .sugerencia-item').forEach((el, i) => el.setAttribute('aria-selected', i === sugActiva ? 'true' : 'false'));
-      const activo = document.getElementById('sug-cli-' + sugActiva);
-      document.getElementById('metaCliente').setAttribute('aria-activedescendant', 'sug-cli-' + sugActiva);
-      if (activo && activo.scrollIntoView) activo.scrollIntoView({ block: 'nearest' });
-    }
-
-    // Elegir un cliente de la base maestra: completa Nro. Cliente y Cliente / Empresa
-    function seleccionarCliente(it) {
-      const inputNro = document.getElementById('metaNroCliente');
-      const inputCli = document.getElementById('metaCliente');
-      inputNro.value = it.codigo;
-      inputNro.dataset.prev = it.codigo;
-      inputCli.value = it.nombre;
-      inputCli.dataset.auto = it.nombre;
-      clienteTocado.nro = clienteTocado.cli = true;
-      cerrarSugerencias();
-      pintarEstadoCliente();
-      programarAutosave();
-    }
-
-    // Si lo escrito coincide exactamente con un único cliente de la base, lo toma (corrige mayúsculas/tildes y completa el Nro.)
-    function resolverNombreEscrito() {
-      const inputNro = document.getElementById('metaNroCliente');
-      const inputCli = document.getElementById('metaCliente');
-      const texto = normalizarNombre(inputCli.value);
-      if (!texto) return;
-      if (esClienteLibre(inputNro.value)) return;   // cliente de prueba libre: el nombre no se corrige contra la base
-      if (inputNro.value.trim()) {
-        // Ya hay Nro. Cliente: nunca se lo cambia. Solo se corrigen mayúsculas/tildes si el nombre corresponde a ese Nro.
-        const oficial = buscarCliente(inputNro.value);
-        if (oficial && normalizarNombre(oficial) === texto && inputCli.value !== oficial) {
-          inputCli.value = oficial; inputCli.dataset.auto = oficial; programarAutosave();
-        }
-        return;
-      }
-      // Sin Nro. Cliente: si el nombre escrito identifica a un único cliente de la base, se completa el Nro.
-      // (si el nombre está repetido en la base, debe elegirlo de la lista)
-      const candidatos = indicePorNombre.get(texto);
-      if (candidatos && candidatos.length === 1) seleccionarCliente(candidatos[0]);
-    }
-
-    // Estado de validez de los dos campos (solo se valida contra la base cuando ésta está cargada)
+    // Ambos campos son opcionales y de texto libre: no hay errores que mostrar
     function estadoCliente() {
-      const nro = document.getElementById('metaNroCliente').value.trim();
-      const nom = document.getElementById('metaCliente').value.trim();
-      const hayBase = indiceClientes.length > 0;
-      let errNro = '', errCli = '';
-      // Cliente de prueba libre: solo se exige el nombre, sin validarlo contra la base
-      if (esClienteLibre(nro)) return { errNro: '', errCli: nom ? '' : 'Obligatorio.' };
-      if (!nro) errNro = 'Obligatorio.';
-      else if (hayBase && !buscarCliente(nro)) errNro = 'Este N° no figura en la base de clientes.';
-      if (!nom) errCli = 'Obligatorio.';
-      else if (hayBase) {
-        const oficial = buscarCliente(nro);
-        const coincide = oficial ? normalizarNombre(oficial) === normalizarNombre(nom) : indicePorNombre.has(normalizarNombre(nom));
-        if (!coincide) errCli = oficial ? 'No coincide con el N° ' + nro + ' (' + oficial + '). Elegí uno de la lista.' : 'Elegí un cliente de la lista de sugerencias.';
-      }
-      return { errNro, errCli };
+      return { errNro: '', errCli: '' };
     }
 
     function pintarEstadoCliente() {
@@ -1092,64 +768,18 @@
       });
     }
 
-    // Se llama al exportar (PDF / CSV): ambos campos deben estar completos y coincidir con la base maestra
+    // Se llama antes de exportar (PDF / CSV): los campos de cliente son opcionales
     function validarClienteObligatorio() {
-      const inputNro = document.getElementById('metaNroCliente');
-      const inputCli = document.getElementById('metaCliente');
-      cerrarSugerencias();
-      // Código válido con el nombre vacío: se completa solo
-      if (!inputCli.value.trim() && !esClienteLibre(inputNro.value)) {
-        const oficial = buscarCliente(inputNro.value);
-        if (oficial) { inputCli.value = oficial; inputCli.dataset.auto = oficial; }
-      }
-      resolverNombreEscrito();
-      clienteTocado.nro = clienteTocado.cli = true;
-      pintarEstadoCliente();
-      const { errNro, errCli } = estadoCliente();
-      if (!errNro && !errCli) return true;
-      (errNro ? inputNro : inputCli).focus();
-      const mensaje = (errNro === 'Obligatorio.' && errCli === 'Obligatorio.')
-        ? 'Completá Nro. Cliente y Cliente / Empresa antes de exportar.'
-        : errNro ? 'Nro. Cliente: ' + errNro : 'Cliente / Empresa: ' + errCli;
-      mostrarToast(mensaje, 'alerta');
-      return false;
+      return true;
     }
 
-    function iniciarSugerenciasCliente() {
+    function iniciarCamposCliente() {
+      const inputNro = document.getElementById('metaNroCliente');
       const inputCli = document.getElementById('metaCliente');
-      inputCli.addEventListener('input', () => {
-        const r = sugerirClientes(inputCli.value);
-        sugerencias = r.items; sugActiva = sugerencias.length ? 0 : -1;
-        if (sugerencias.length) dibujarSugerencias(inputCli.value, r.total); else cerrarSugerencias();
-        pintarEstadoCliente();
-      });
-      inputCli.addEventListener('keydown', ev => {
-        const abierta = document.getElementById('listaClientes').classList.contains('abierta');
-        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-          if (!abierta) {
-            const r = sugerirClientes(inputCli.value);
-            if (!r.items.length) return;
-            sugerencias = r.items; sugActiva = -1; dibujarSugerencias(inputCli.value, r.total);
-          }
-          ev.preventDefault();
-          moverSugerencia(ev.key === 'ArrowDown' ? 1 : -1);
-        } else if (ev.key === 'Enter' && abierta && sugActiva >= 0) {
-          ev.preventDefault();
-          seleccionarCliente(sugerencias[sugActiva]);
-        } else if (ev.key === 'Tab' && abierta && sugActiva >= 0) {
-          // Tab acepta la sugerencia resaltada (salvo que lo escrito ya sea exactamente ese cliente)
-          if (normalizarNombre(inputCli.value) !== sugerencias[sugActiva].norm) seleccionarCliente(sugerencias[sugActiva]);
-          else cerrarSugerencias();
-        } else if (ev.key === 'Escape' && abierta) {
-          ev.preventDefault(); cerrarSugerencias();
-        }
-      });
-      inputCli.addEventListener('blur', () => {
-        cerrarSugerencias();
-        resolverNombreEscrito();
-        clienteTocado.cli = true;
-        pintarEstadoCliente();
-      });
+      inputNro.addEventListener('input', pintarEstadoCliente);
+      inputCli.addEventListener('input', pintarEstadoCliente);
+      inputNro.addEventListener('blur', () => { clienteTocado.nro = true; pintarEstadoCliente(); });
+      inputCli.addEventListener('blur', () => { clienteTocado.cli = true; pintarEstadoCliente(); });
     }
 
     function toggleDropdown(id) {
@@ -1396,65 +1026,10 @@
         });
       });
 
-      const inputCodigo = tr.querySelector('.col-codigo');
-      const inputDetalle = tr.querySelector('.col-detalle');
-      const inputMarca = tr.querySelector('.col-marca');
-      tr.dataset.codPrevio = (datos && datos.codigo != null) ? String(datos.codigo).trim() : '';
-      if (inputCodigo && inputDetalle) {
-        inputCodigo.addEventListener('input', function() {
-          const codigoActual = this.value.trim();
-          const prod = buscarProducto(codigoActual);
-          if (prod) {
-            // Código del catálogo: completa Detalle y Marca
-            inputDetalle.value = prod.nombre || '';
-            if (inputMarca) inputMarca.value = prod.marca || '';
-            tr.dataset.autoDetalle = inputDetalle.value;
-            tr.dataset.autoMarca = inputMarca ? inputMarca.value : '';
-          } else if (!codigoActual) {
-            // El usuario borró el código: se vacían Detalle y Marca
-            if (tr.dataset.codPrevio) {
-              inputDetalle.value = '';
-              if (inputMarca) inputMarca.value = '';
-            }
-            tr.dataset.autoDetalle = '';
-            tr.dataset.autoMarca = '';
-          } else {
-            // Código sin coincidencia: se quita solo lo que se había completado automáticamente
-            if (tr.dataset.autoDetalle && inputDetalle.value === tr.dataset.autoDetalle) inputDetalle.value = '';
-            if (inputMarca && tr.dataset.autoMarca && inputMarca.value === tr.dataset.autoMarca) inputMarca.value = '';
-            tr.dataset.autoDetalle = '';
-            tr.dataset.autoMarca = '';
-          }
-          tr.dataset.codPrevio = codigoActual;
-        });
-      }
-
       tbody.appendChild(tr);
       if (datos) calcularFila(tr);
       actualizarIndices();
       return tr;
-    }
-
-    // Busca un código en el catálogo de productos (ignora mayúsculas y espacios)
-    function buscarProducto(codigo) {
-      const clave = String(codigo == null ? '' : codigo).trim().toUpperCase();
-      return clave ? mapaProductosGitHub[clave] : undefined;
-    }
-
-    // Completa Detalle y Marca de una fila según su código, sin pisar lo que ya tenga cargado
-    function completarDesdeCatalogo(tr) {
-      const prod = buscarProducto(tr.querySelector('.col-codigo').value);
-      if (!prod) return false;
-      const detalle = tr.querySelector('.col-detalle');
-      const marca = tr.querySelector('.col-marca');
-      let cambio = false;
-      if (!detalle.value.trim() && prod.nombre) {
-        detalle.value = prod.nombre; tr.dataset.autoDetalle = prod.nombre; cambio = true;
-      }
-      if (!marca.value.trim() && prod.marca) {
-        marca.value = prod.marca; tr.dataset.autoMarca = prod.marca; cambio = true;
-      }
-      return cambio;
     }
 
     function agregarMultiplesFilas(cantidad) {
@@ -1556,7 +1131,7 @@
 
     // Borra solo los datos del encabezado (no los ítems)
     function limpiarEncabezado() {
-      if (!confirm('¿Borrar los datos del encabezado (cliente, número, fecha, moneda, IVA y cotizaciones)? Los ítems no se borran.')) return;
+      if (!confirm('¿Borrar los datos del encabezado (cliente, número, fecha, moneda, IVA, condiciones comerciales y cotizaciones)? Los ítems no se borran.')) return;
       document.getElementById('metaNroCliente').value = '';
       document.getElementById('metaCliente').value = '';
       document.getElementById('metaNumero').value = 'PRES-2026-001';
@@ -1566,7 +1141,7 @@
       document.getElementById('metaTCBNA').value = '0';
       document.getElementById('metaTCDivisa').value = '0';
       document.getElementById('metaTCEUR').value = '0';
-      document.getElementById('listaClientes').innerHTML = '';
+      ['metaCondPago', 'metaPlazoEntrega', 'metaObservaciones'].forEach(id => document.getElementById(id).value = '');
       ['ayudaNroCliente', 'ayudaCliente'].forEach(id => { const p = document.getElementById(id); p.textContent = ''; p.hidden = true; });
       actualizarTipoCambio();
       actualizarMoneda();
@@ -2144,13 +1719,30 @@ const ANCHO_HELV_BOLD=[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 58
       y += 8;
       const leyendaIVA = document.getElementById('metaIVA').value;
       const bloque = leyendaIVA === 'ninguna' ? 26 : 31;
-      if (y + bloque > H - 14) { pdf.nuevaPagina(); cabeceraContinuacion(); y = 22; }
+      // Leyenda de condiciones comerciales (solo los campos cargados; la moneda siempre)
+      const condPago = document.getElementById('metaCondPago').value.trim();
+      const plazoEntrega = document.getElementById('metaPlazoEntrega').value.trim();
+      const observaciones = document.getElementById('metaObservaciones').value.replace(/\s+/g, ' ').trim();
+      const textosCond = [];
+      if (condPago) textosCond.push('Condición de pago: ' + condPago);
+      if (plazoEntrega) textosCond.push('Plazo de entrega: ' + plazoEntrega);
+      textosCond.push('Moneda de cotización: ' + nombreMoneda + '.');
+      if (observaciones) textosCond.push('Observaciones: ' + observaciones);
+      const anchoCond = W - margen * 2 - 10;
+      const lineasCond = textosCond.flatMap(s => pdf.envolver(s, 8.5, false, anchoCond));
+      const altoCond = 11 + lineasCond.length * 4.6;
+      if (y + bloque + altoCond + 3 > H - 14) { pdf.nuevaPagina(); cabeceraContinuacion(); y = 22; }
       pdf.rectRedondeado(margen, y, W - margen * 2, 15, 2, C.fondoCab);
       pdf.texto('TOTAL DEL PRESUPUESTO', margen + 5, y + 9.5, { tamano: 9, color: C.suave });
       pdf.texto(importe(total), W - margen - 5, y + 10, { tamano: 13, negrita: true, color: C.marino, alinear: 'right' });
       pdf.texto('Presupuesto expresado en ' + nombreMoneda + '.', margen, y + 22, { tamano: 8.5, color: C.suave });
       if (leyendaIVA === 'excluye') pdf.texto('Los precios no incluyen IVA.', margen, y + 27, { tamano: 8.5, color: C.suave });
       else if (leyendaIVA === 'incluye') pdf.texto('Los precios incluyen IVA.', margen, y + 27, { tamano: 8.5, color: C.suave });
+
+      const yCond = y + bloque + 3;
+      pdf.rectRedondeado(margen, yCond, W - margen * 2, altoCond, 2, C.fondoAlt);
+      pdf.texto('CONDICIONES COMERCIALES', margen + 5, yCond + 5.5, { tamano: 8, negrita: true, color: C.suave });
+      lineasCond.forEach((l, i) => pdf.texto(l, margen + 5, yCond + 10 + i * 4.6, { tamano: 8.5, color: C.texto }));
 
       // ---- Pie con numeración en todas las páginas ----
       const nPaginas = pdf.paginas.length;
@@ -2274,19 +1866,12 @@ const ANCHO_HELV_BOLD=[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 58
         });
         if (!items.length) throw new Error('El archivo no contiene filas de productos.');
         if (hayDatos() && !confirm('La importación reemplazará los ítems actuales. ¿Continuar?')) return;
-        // Espera a que el catálogo de productos termine de cargar (por si se importa recién abierta la app)
-        if (promesaCatalogo) { try { await promesaCatalogo; } catch (e) { /* se informa más abajo */ } }
         document.getElementById('tbodyPresupuesto').innerHTML = '';
-        let completados = 0;
-        items.forEach(item => { const tr = agregarFila(item); if (completarDesdeCatalogo(tr)) completados++; });
+        items.forEach(item => agregarFila(item));
         recalcularPresupuestoCompleto(); programarAutosave();
-        const conCodigo = items.some(it => String(it.codigo == null ? '' : it.codigo).trim() !== '');
-        const catalogoVacio = Object.keys(mapaProductosGitHub).length === 0;
-        let aviso = 'Importación completada: ' + items.length + ' ítem(s).';
-        if (completados) aviso += ' Detalle y Marca completados desde el catálogo en ' + completados + ' ítem(s).';
-        if (conCodigo && catalogoVacio) aviso += ' No se pudo consultar el catálogo de productos (¿sin conexión?): Detalle y Marca quedaron sin completar.';
+        const aviso = 'Importación completada: ' + items.length + ' ítem(s).';
         if (monedasNoReconocidas) mostrarToast(aviso + ' ' + monedasNoReconocidas + ' fila(s) con moneda no reconocida se cargaron en $. Valores válidos: $ o 1, USD o 2, DIVISA o 3, EUR o 58.', 'alerta');
-        else mostrarToast(aviso, (conCodigo && catalogoVacio) ? 'alerta' : 'exito');
+        else mostrarToast(aviso, 'exito');
       } catch (err) { mostrarToast(err.message || 'No se pudo leer el archivo.', 'alerta'); }
       finally { event.target.value = ''; }
     }
@@ -2321,7 +1906,10 @@ const ANCHO_HELV_BOLD=[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 58
           iva: document.getElementById('metaIVA').value,
           tipoCambioBNA: document.getElementById('metaTCBNA').value,
           tipoCambioDivisa: document.getElementById('metaTCDivisa').value,
-          tipoCambioEUR: document.getElementById('metaTCEUR').value
+          tipoCambioEUR: document.getElementById('metaTCEUR').value,
+          condicionPago: document.getElementById('metaCondPago').value,
+          plazoEntrega: document.getElementById('metaPlazoEntrega').value,
+          observaciones: document.getElementById('metaObservaciones').value
         },
         items: items
       };
@@ -2331,7 +1919,7 @@ const ANCHO_HELV_BOLD=[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 58
       if (!backup || !Array.isArray(backup.items)) throw new Error('El archivo no es un respaldo de presupuesto válido.');
       const m = backup.metadata || {};
       const poner = (id, valor) => { if (valor !== undefined && valor !== null) document.getElementById(id).value = valor; };
-      poner('metaNroCliente', m.nroCliente !== undefined ? String(m.nroCliente).replace(/\D/g, '') : m.nroCliente);
+      poner('metaNroCliente', m.nroCliente);
       poner('metaCliente', m.cliente);
       poner('metaNumero', m.numero);
       poner('metaFecha', m.fecha);
@@ -2340,6 +1928,9 @@ const ANCHO_HELV_BOLD=[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 58
       poner('metaTCBNA', m.tipoCambioBNA);
       poner('metaTCDivisa', m.tipoCambioDivisa);
       poner('metaTCEUR', m.tipoCambioEUR);
+      poner('metaCondPago', m.condicionPago);
+      poner('metaPlazoEntrega', m.plazoEntrega);
+      poner('metaObservaciones', m.observaciones);
       // Al restaurar un presupuesto, el código restaurado cuenta como "código previo" (para vaciar el cliente si se borra)
       document.getElementById('metaNroCliente').dataset.prev = document.getElementById('metaNroCliente').value.trim();
       clienteTocado.nro = clienteTocado.cli = false;   // sin avisos de error hasta que el usuario pase por los campos o exporte
@@ -2468,9 +2059,7 @@ const ANCHO_HELV_BOLD=[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 58
     }
 
     window.onload = function() {
-      promesaCatalogo = cargarProductosGitHub();
-      iniciarAutocompletadoCliente();
-      cargarClientesGitHub();
+      iniciarCamposCliente();
       actualizarEstadoRed();
       verificarLibrerias();
       if (!restaurarAutosave()) agregarMultiplesFilas(8);
